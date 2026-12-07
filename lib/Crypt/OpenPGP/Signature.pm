@@ -157,7 +157,8 @@ sub parse {
         }
     }
     our %KEY_ALG;
-    require Crypt::DSA::GMP if $KEY_ALG{$sig->{pk_alg}} eq 'DSA';
+    my $alg = $KEY_ALG{$sig->{pk_alg}};
+    require Crypt::DSA::GMP if defined $alg && $alg eq 'DSA';
     $sig->{chk} = $buf->get_bytes(2);
     ## XXX should be Crypt::OpenPGP::Signature->new($sig->{pk_alg})?
     my $key = Crypt::OpenPGP::Key::Public->new($sig->{pk_alg})

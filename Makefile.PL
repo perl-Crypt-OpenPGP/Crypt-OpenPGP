@@ -45,7 +45,7 @@ my %WriteMakefileArgs = (
   },
   "TEST_REQUIRES" => {
     "Test::Exception" => 0,
-    "Test::More" => 0
+    "Test::More" => "0.96"
   },
   "VERSION" => "1.22",
   "test" => {
@@ -76,7 +76,7 @@ my %FallbackPrereqs = (
   "MIME::Base64" => 0,
   "Math::BigInt" => 0,
   "Test::Exception" => 0,
-  "Test::More" => 0,
+  "Test::More" => "0.96",
   "URI::Escape" => 0,
   "parent" => 0
 );

@@ -417,6 +417,14 @@ sub verify {
     unless ($sig->{type} == 0x00 || $sig->{type} == 0x01 || $sig->{type} == 0x02) {
         return $pgp->error(sprintf("Invalid signature type 0x%02X: not a document signature", $sig->{type}));
     }
+    ## A subpacket the signer marked critical, and that is not understood
+    ## here, makes the signature invalid (RFC 9580, section 5.2.3.7): the
+    ## signer asked for an error rather than for it to be ignored.
+    if (my @crit = $sig->unknown_critical_subpackets) {
+        return $pgp->error("Signature has unknown critical subpacket" .
+            (@crit > 1 ? "s" : "") . " of type " .
+            join(", ", map { $_->{type} } @crit));
+    }
     ## What is signed has to be one literal data packet: with more than
     ## one, which of them the signature covers would be anyone's guess.
     return $pgp->error("Signed message is ambiguous: it has more than " .

@@ -49,6 +49,19 @@ sub find_subpacket {
     }
 }
 
+## The subpackets in the hashed area that the signer marked critical and
+## that this module does not understand. A signature carrying one is to
+## be treated as invalid (RFC 9580, section 5.2.3.7): the signer asked
+## for an error rather than for the subpacket to be ignored. Only the
+## hashed area counts. The unhashed area is not signed, so a subpacket
+## there says nothing about what the signer wanted; GnuPG does the same.
+sub unknown_critical_subpackets {
+    my $sig = shift;
+    grep { $_->{critical} &&
+           !exists $Crypt::OpenPGP::Signature::SubPacket::SUBPACKET_TYPES{ $_->{type} } }
+        @{ $sig->{subpackets_hashed} || [] };
+}
+
 sub new {
     my $class = shift;
     my $sig = bless { }, $class;
@@ -415,6 +428,15 @@ This is a standard OpenPGP signature.
         or die $sig->errstr;
 
 =back
+
+=head2 $sig->unknown_critical_subpackets
+
+Returns the subpackets in the hashed area of I<$sig> that are marked
+critical and that this module does not understand. RFC 9580, section
+5.2.3.7, says a signature carrying such a subpacket is to be treated as
+invalid, and I<Crypt::OpenPGP::verify> and the key block checks do so.
+The unhashed area is not covered by the signature, so its subpackets
+are not considered.
 
 =head2 $sig->key_id
 
